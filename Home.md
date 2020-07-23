@@ -13,4 +13,8 @@ sysctl -x hw.board.revision
 Once you have the code, visit https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ to find the model of Pi.
 
 ## Headless Operation
+FreeBSD on Raspberry Pi hardware makes a nice, unobtrusive home server. It can even be run headless (no monitor or keyboard) and stashed away out of sight. Here are a few things that make running headless easier:
 
+* After booting for the first time, use [Angry IP Scanner](https://angryip.org/) or a similar tool to find the IP address of your Pi.
+* Enable non-interactive fsck at boot by adding 'fsck_y_enable="YES"' to /etc/rc.conf, like this:
+  ```sysrc  fsck_y_enable="YES"```
