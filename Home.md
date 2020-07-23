@@ -16,5 +16,5 @@ Once you have the code, visit https://www.raspberrypi.org/documentation/hardware
 FreeBSD on Raspberry Pi hardware makes a nice, unobtrusive home server. It can even be run headless (no monitor or keyboard) and stashed away out of sight. Here are a few things that make running headless easier:
 
 * After booting for the first time, use [Angry IP Scanner](https://angryip.org/) or a similar tool to find the IP address of your Pi.
-* Enable non-interactive fsck at boot by adding 'fsck_y_enable="YES"' to /etc/rc.conf, like this:
-  ```sysrc  fsck_y_enable="YES"```
+* Enable non-interactive fsck at boot by adding 'fsck_y_enable="YES"' to /etc/rc.conf, like this: ```sysrc  fsck_y_enable="YES"```
+* Use a static IP address. ```sysrc ifconfig_ue0="x.x.x.x netmask m.m.m.m"``` and ```sysrc defaultrouter="y.y.y.y"``` where x.x.x.x is the static IP you want to use, m.m.m.m is the network mask (usually 255.255.255.0) and y.y.y.y is the router IP.
