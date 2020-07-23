@@ -3,7 +3,7 @@ Tips and tricks learned from running FreeBSD on Raspberry Pi Hardware.
 
 ## Information from the FreeBSD project
 * [FreeBSD arm home page](https://www.freebsd.org/platforms/arm.html)
-* [FreeBSD release downloads](http://ftp.freebsd.org/pub/FreeBSD/releases/ISO-IMAGES) Look for RPi2 or RPi3 in the file name.
+* [FreeBSD release downloads](http://ftp.freebsd.org/pub/FreeBSD/releases/ISO-IMAGES) Look for RPI2 or RPI3 in the file name.
 
 ## Hardware Identification
 The Raspberry Pi website maintains a [list of hardware revision codes](https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ ) making it possible to identify the model of Pi from within the operating system. This is exposed through /proc/cpuinfo on the official Raspberry Pi OS.
