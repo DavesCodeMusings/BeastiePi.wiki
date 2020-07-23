@@ -5,7 +5,9 @@ Tips and tricks learned from running FreeBSD on Raspberry Pi Hardware.
 * [FreeBSD arm home page](https://www.freebsd.org/platforms/arm.html)
 * [FreeBSD release downloads](http://ftp.freebsd.org/pub/FreeBSD/releases/ISO-IMAGES) Look for RPI2 or RPI3 in the file name.
 
-## Hardware Identification
+## Tips & Tricks
+
+### Hardware Identification
 The Raspberry Pi website maintains a [list of hardware revision codes](https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ ) making it possible to identify the model of Pi from within the operating system. This is exposed through /proc/cpuinfo on the official Raspberry Pi OS.
 
 FreeBSD has done away with /proc, replacing it with sysctl. To find the hardware revision code with FreeBSD, use the following sysctl command.
@@ -16,7 +18,7 @@ sysctl -x hw.board.revision
 
 Once you have the code, visit https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ to find the model of Pi.
 
-## Headless Operation
+### Headless Operation
 FreeBSD on Raspberry Pi hardware makes a nice, unobtrusive home server. It can even be run headless (no monitor or keyboard) and stashed away out of sight. Here are a few things that make running headless easier:
 
 * After booting for the first time, use [Angry IP Scanner](https://angryip.org/) or a similar tool to find the IP address of your Pi.
