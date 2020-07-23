@@ -7,9 +7,6 @@ Tips and tricks learned from running FreeBSD on Raspberry Pi Hardware.
 
 ## Tips & Tricks
 
-### Strange characters from dialog(1) programs
-When running a dialog enabled program (e.g. tzsetup) in a PuTTY window you may see characters like lqqqqk instead of line draw characters. After spending time fiddling with FreeBSD locale settings and PuTTY's translation settings, the easiest solution seems to be configuring PuTTY for a remote character set of ISO-8859-1:1998 (Latin-1, West Europe). This setting is found under Window > Translation in the PuTTY configuration.
-
 ### Hardware Identification
 The Raspberry Pi website maintains a [list of hardware revision codes](https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ ) making it possible to identify the model of Pi from within the operating system. This is exposed through /proc/cpuinfo on the official Raspberry Pi OS.
 
@@ -28,3 +25,6 @@ FreeBSD on Raspberry Pi hardware makes a nice, unobtrusive home server. It can e
 * Enable non-interactive fsck at boot by adding 'fsck_y_enable="YES"' to /etc/rc.conf, like this: ```sysrc  fsck_y_enable="YES"```
 * Use a static IP address. ```sysrc ifconfig_ue0="x.x.x.x netmask m.m.m.m"``` and ```sysrc defaultrouter="y.y.y.y"``` where x.x.x.x is the static IP you want to use, m.m.m.m is the network mask (usually 255.255.255.0) and y.y.y.y is the router IP.
 * Use tmux to keep sessions alive even if SSH connection is disconnected.
+
+### Strange characters from dialog(1) programs
+When running a dialog enabled program (e.g. tzsetup) in a PuTTY window you may see characters like lqqqqk instead of line draw characters. After spending time fiddling with FreeBSD locale settings and PuTTY's translation settings, the easiest solution seems to be configuring PuTTY for a remote character set of ISO-8859-1:1998 (Latin-1, West Europe). This setting is found under Window > Translation in the PuTTY configuration.
