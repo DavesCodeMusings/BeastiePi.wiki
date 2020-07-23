@@ -1,6 +1,10 @@
 # Beastie Pi
 Tips and tricks learned from running FreeBSD on Raspberry Pi Hardware.
 
+## Information from the FreeBSD project
+* [FreeBSD arm home page](https://www.freebsd.org/platforms/arm.html)
+* [FreeBSD release downloads](http://ftp.freebsd.org/pub/FreeBSD/releases/ISO-IMAGES)
+
 ## Hardware Identification
 The Raspberry Pi website maintains a [list of hardware revision codes](https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ ) making it possible to identify the model of Pi from within the operating system. This is exposed through /proc/cpuinfo on the official Raspberry Pi OS.
 
