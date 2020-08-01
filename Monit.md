@@ -4,65 +4,106 @@ Monit is a system monitoring tool. It's easily installed with pkg. The [Monit ho
 
 ## Installing and customizing for Rpi
 
-Monit is extremely easy to get configured and running. The web page brags that it can be done in 15 minutes. They're not kidding.
+Monit is extremely easy to get configured and running. The home page brags that it can be done in 15 minutes. They're not kidding.
 
 Here's how to do it:
-* `pkg install -y monit`
-* `cd /usr/local/etc`
-* `sed -e 's|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|' monitrc.sample >monitrc`
-* `sysrc monit_enable="YES"`
+```
+pkg install -y monit
+cd /usr/local/etc
+sed -e 's|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|' monitrc.sample >monitrc
+sysrc monit_enable="YES"
+service monit start
+```
 
-You could start the service now and it would give information about the host its running on. Try it with `monit status <hostname>`. But, it's much better when there are some services to monitor as well. That was the whole point of the sed script `s|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|`
+Try the command `monit status` and you'll get a dozen or so lines of detail about the local host.
+
+Not bad for only five commands. But, it's much better when there are some services to monitor as well. That was the whole point of the sed script `s|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|`.
 
 Here's an explanation of the sed script:
-* First, monit needs a monitrc file for it's configuration. By using monitrc.sample as the input to sed and directing the output to monitrc (the `monitrc.sample >monitrc` part at the end) we are copying monitrc.sample to monitrc. But, there are some edits in the process.
-* Next, the sed substitution command (`s|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|`) edits the line `# include /etc/monit.d/*` and turns it into `include /usr/local/etc/monit.d/*.conf`.
+* monit needs a monitrc file for it's configuration. By using monitrc.sample as the input to sed and directing the output to monitrc (the `monitrc.sample >monitrc` part at the end) we are essentially copying monitrc.sample to monitrc. But, there are some edits in the process.
+* The sed substitution command (`s|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|`) edits the line `# include /etc/monit.d/*` and turns it into `include /usr/local/etc/monit.d/*.conf`.
 
-What we get in the end is the sample config file with the include line (toward the end of the file) uncommented and pointing to `/usr/local/etc/monit.d/*.conf`. It works like any other *.d type file you've encountered in unix. Put a file with a .conf extension in the directory and it's read into the configuration as if it were part of monitrc.
+What we get in the end is the sample config file with the include line (toward the end of the file) uncommented and pointing to `/usr/local/etc/monit.d/*.conf`. monit.d works like any other *.d type file you've encountered in unix. Put a file with a .conf extension in the directory and it's read into the configuration as if it were part of monitrc.
 
 This lets us do things like this:
 
-`mkdir /usr/local/etc/monit.d`
+```
+mkdir /usr/local/etc/monit.d
+cat << EOF >/usr/local/etc/monit.d/ntpd.conf
+check process ntpd with match ntpd
+start program "/usr/sbin/service ntpd start"
+stop program "/usr/sbin/service ntpd stop"
+if failed port 123 type udp then restart
+EOF
 
-`cat << EOF >/usr/local/etc/monit.d/ntpd.conf`
+service monit reload
+```
 
-`check process ntpd with match ntpd`
+Now monit is keeping track of the ntpd time sync service in addition to the local host. The command `monit status ntpd` will show the status of the time sync service.
 
-`start program "/usr/sbin/service ntpd start"`
+Has it been fifteen minutes yet?
 
-`stop program "/usr/sbin/service ntpd stop"`
+Keep adding services, each in its own .conf file, until you've got everything covered. There are plenty of examples on the [Monit wiki](https://mmonit.com/wiki/Monit/ConfigurationExamples)
 
-`EOF`
+## Web Server
 
-## Command-line operation
+Besides the command-line interface there is also a web server. It's easy to enable. Just edit monitrc. Look for the line `allow localhost`. Right under it, put a line with `allow <cidr_network_address>` where <cidr_network_address> is something like '192.168.1.0/24'. This will open up the web interface to the entire network range. Be careful, since it is possible to stop and start services from the interface and the default password is trivial to guess.
 
-Besides the web interface, there is a command-line option for getting status. The command is simply, `monit status <service>` or `monit summary <service>` where <service> is the name of something being monitored.
+To make the web server more secure there is the possibility for encrypting traffic with a certificate.
 
-For example, `monit summary ntpd` gives the following output:
+(Coming soon, self signed cert.)
 
-`ntpd OK Process`
+The web-enabled monit is handy, but it's got a face that only a mother could love. With that thought in mind, let's turn back to the command-line operation of monit, particularly the nice table of output given by the `monit status [service]` command.
 
-Actually, it's a little fancier than that in real life, with headings and line-drawing characters to create a nice formatted output and the OK status shown in green. The sample above looks more like monit with the -B option, for batch mode. Batch mode gets rid of the line-drawing characters and text colors and give a very basic output.
+The output of `monit status [service]` is a two column table, in a key/value format, with lines like `status OK` and `pid 1234`. If this doesn't just scream JSON, I don't know what does.
 
-Using `monit status <service>` gives almost two dozen lines of detailed information about the service. It's all nicely formatted in a human-readable table.
-
-But, what about machine readable?
+If monit can output JSON, then a little Node.js web server could be constructed to run the `monit status` commands and format the output in any number of HTML5/CSS formats. 
 
 ## Getting JSON output
 
-The output of `monit status <service>` is a two column table, in a key/value sort of format, with lines like `status OK` and `pid 1234`. If this doesn't just scream JSON, then what does?
-
-The problem is, the output is formatted for humans. The key part starts in column 3 and goes up to column 31. The value part starts in column 32 and goes to the end. Awk is a good solution for this, but it's a little more involved than the typical `{ printf "$1 : $2" }`, because of the fact that both the key and the value can have spaces.
+The problem is, the output of `monit status` is formatted for humans. The key part starts in column 3 and goes up to column 31. The value part starts in column 32 and goes to the end. Awk is a good solution for this, but it's a little more involved than the typical `{ printf "$1 : $2" }`, because of the fact that both the key and the value can have spaces.
 
 Here's what I came up with:
 
-`monit -B status ntpd | awk -F'  ' 'BEGIN { printf "{" } { if ($2) { printf "%s  \"%s\": \"%s\"", (++count==1)?"\n":",\n", $2, substr($0, 32) } } END { print "\n}" }'`
+```
+monit -B status ntpd | awk -F'  ' 'BEGIN { printf "{" } { if ($2) { printf "%s  \"%s\": \"%s\"", (++count==1)?"\n":",\n", $2, substr($0, 32) } } END { print "\n}" }'
+```
 
 Here's the explanation:
-* First of all, there are two spaces for the field separator (the blank space between the single quotes after the `awk -F`.) This gets compressed down to a single space on this web page, so be careful about that. Two spaces are what you need. That's because the key part of the key/value pair is preceded by two spaces. It appears to awk as the second field, $2.
+* First of all, monit is being run in batch mode, with the -B option. This gets rid of any line drawing characters and text colors to output straight ascii. 
+* Secondly, there are two spaces for the field separator (the blank space between the single quotes after the `awk -F`.) This might get compressed down to look like a single space in a web browser, so be careful about that. Two spaces are what you need. That's because the key part of the key/value pair is preceded by an indent of two spaces. It appears to awk as the second field, $2.
+* Next, `if ($2) ensures that only lines with a key get printed. Blank lines and lines that are not indented with two-spaces get skipped.
 * Next, the `substr($0, 32)` captures the value part of the key/value pair. This command basically says, take the entire line ($0) but only from character 32 to the end.
 * The rest of the awk processing is used to give JSON formatted output. The `BEGIN` section prints the opening bracket, and `END` prints the closing bracket. In between, `printf` statement outputs three strings. The first is either an newline or a comma followed by a newline. The newline preceeds the line rather than trailing. (e.g. `printf "\nOutput"` rather than printf "Output\n"`. The `(++count==1)?"\n":",\n"` makes sure there is no comma preceeding the first line.
 
-Replace ntpd with any service configured in Monit and the output is a nice, JSONified version of its status.
+`monit status ntpd` piped through the awk program gives the following output (which actually looks much better with line-breaks intact):
 
-Awk is an amazing tool.
+```
+{
+  "status": "OK",
+  "monitoring status": "Monitored",
+  "monitoring mode": "active",
+  "on reboot": "start",
+  "pid": "3567",
+  "parent pid": "1",
+  "uid": "123",
+  "effective uid": "123",
+  "gid": "123",
+  "uptime": "5d 1h 10m",
+  "threads": "1",
+  "children": "0",
+  "cpu": "0.0%",
+  "cpu total": "0.0%",
+  "memory": "1.2% [10.8 MB]",
+  "memory total": "1.2% [10.8 MB]",
+  "disk read operations": "0.0 reads/s [1 reads total]",
+  "disk write operations": "0.0 writes/s [0 writes total]",
+  "port response time": "1.242 s to localhost:123 type UDP/IP protocol DEFAULT",
+  "data collected": "Sat, 01 Aug 2020 04:19:21"
+}
+```
+
+
+Replace ntpd with any service configured in Monit and the output is a nice, JSONified version of its status. Awk is an amazing tool.
+
+With a little more work, the awk script can be modified to take the entire output of all monitored components and format it in JSON. The trick will be recognizing the headings like `Process 'ntpd'` and `Filesystem 'rootfs'` for example, and using that (or some component of it) as the name of the JSON object.
