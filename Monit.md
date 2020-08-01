@@ -198,4 +198,4 @@ To get information about monit itself (which was thrown away in the first line) 
 }
 ```
 
-There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable.
+There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable. If you want to take it farther and set up email alerts, look into the manual page or the [https://mmonit.com/wiki/Monit/HowTo](Monit How-To Docs).
