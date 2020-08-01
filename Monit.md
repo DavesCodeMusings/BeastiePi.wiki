@@ -103,7 +103,48 @@ Here's the explanation:
 }
 ```
 
-
 Replace ntpd with any service configured in Monit and the output is a nice, JSONified version of its status. Awk is an amazing tool.
 
-With a little more work, the awk script can be modified to take the entire output of all monitored components and format it in JSON. The trick will be recognizing the headings like `Process 'ntpd'` and `Filesystem 'rootfs'` for example, and using that (or some component of it) as the name of the JSON object.
+With a little more work, the awk script can be modified to take the entire output of all monitored components (using the `monit status` command) and format it in JSON. The trick will be recognizing the headings like `Process 'ntpd'` and `Filesystem 'rootfs'` for example, and using that (or some component of it) as the name of the JSON object.
+
+### JSON Summary
+
+It is far easier to get a JSON summary of all services on the host. Take the following output from `monit -B summary` as an example:
+
+```
+Monit 5.27.0 uptime: 7h 59m
+ Service Name                     Status                      Type
+ myhostname                       OK                          System
+ weenas_api                       OK                          Process
+ sshd                             OK                          Process
+ smbd                             OK                          Process
+ ntpd                             OK                          Process
+ nmbd                             OK                          Process
+ rootfs                           OK                          Filesystem
+ homefs                           OK                          Filesystem
+```
+
+A Simple `monit -B summary | awk '{ print $1, $2 }'` actually does a pretty decent job, except for the first two lines being garbled.
+
+```
+Monit 5.27.0
+Service Name
+beastie OK
+weenas_api OK
+sshd OK
+smbd OK
+ntpd OK
+nmbd OK
+rootfs OK
+homefs OK
+```
+
+The NR (record number or row number) variable can help by only printing only rows greater than 2.
+
+`monit -B summary | awk '(NR>2) { print $1, $2 }'`
+
+Now all that's left is to JSONify it.
+
+`monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { printf "%s  \"%s\": \"%s\"", (++count==1)?"\n":",\n", $1, $2 } END { printf "\n}" }'`
+
+There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable.
