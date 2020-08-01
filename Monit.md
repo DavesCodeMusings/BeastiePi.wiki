@@ -15,7 +15,7 @@ sysrc monit_enable="YES"
 service monit start
 ```
 
-Try the command `monit status` and you'll get a dozen or so lines of detail about the local host. Here's what it looks like on my test system:
+Try the command `monit status` and you'll get a dozen or so lines of detail about the local host. Here's what it looks like on my test system, a Raspberry Pi running FreeBSD:
 
 ```
 Monit 5.27.0 uptime: 8h 19m
