@@ -199,3 +199,8 @@ To get information about monit itself (which was thrown away in the first line) 
 ```
 
 There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable. If you want to take it farther and set up email alerts, look into the manual page or the [Monit How-To Docs](https://mmonit.com/wiki/Monit/HowTo).
+
+## Additional Reference
+
+For a web-scraping method using PHP, see the following page: https://petermolnar.net/article/monit-web-status-to-json-with-php/
+
