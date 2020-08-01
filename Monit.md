@@ -15,7 +15,25 @@ sysrc monit_enable="YES"
 service monit start
 ```
 
-Try the command `monit status` and you'll get a dozen or so lines of detail about the local host.
+Try the command `monit status` and you'll get a dozen or so lines of detail about the local host. Here's what it looks like on my test system:
+
+```
+Monit 5.27.0 uptime: 8h 19m
+
+System 'beastie'
+  status                       OK
+  monitoring status            Monitored
+  monitoring mode              active
+  on reboot                    start
+  load average                 [0.01] [0.00] [0.00]
+  cpu                          0.1%usr 0.1%sys 0.0%nice 0.2%hardirq
+  memory usage                 137.4 MB [14.7%]
+  swap usage                   0 B [0.0%]
+  uptime                       5d 4h 40m
+  boot time                    Mon, 27 Jul 2020 00:09:30
+  filedescriptors              181 [0.6% of 29889 limit]
+  data collected               Sat, 01 Aug 2020 04:49:14
+```
 
 Not bad for only five commands. But, it's much better when there are some services to monitor as well. That was the whole point of the sed script `s|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|`.
 
@@ -114,7 +132,7 @@ It is far easier to get a JSON summary of all services on the host. Take the fol
 ```
 Monit 5.27.0 uptime: 7h 59m
  Service Name                     Status                      Type
- myhostname                       OK                          System
+ beastie                          OK                          System
  weenas_api                       OK                          Process
  sshd                             OK                          Process
  smbd                             OK                          Process
@@ -146,5 +164,21 @@ The NR (record number or row number) variable can help by only printing only row
 Now all that's left is to JSONify it.
 
 `monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { printf "%s  \"%s\": \"%s\"", (++count==1)?"\n":",\n", $1, $2 } END { printf "\n}" }'`
+
+Which gives the following summary:
+
+```
+{
+  "beastie": "OK",
+  "weenas_api": "OK",
+  "sshd": "OK",
+  "smbd": "OK",
+  "ntpd": "OK",
+  "nmbd": "OK",
+  "rootfs": "OK",
+  "homefs": "OK"
+}
+```
+
 
 There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable.
