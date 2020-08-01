@@ -28,7 +28,7 @@ FreeBSD on Raspberry Pi hardware makes a nice, unobtrusive home server. It can e
 
 ### Monitoring your system with Monit
 
-There's a lot to cover on this topic, so it gets [its own page](Monit)
+There's a lot to cover on this topic, so it gets [its own page](Monit). Don't let that put you off, though. It's very easy to configure basic monitoring.
 
 ### Strange characters from dialog(1) programs
 When running a dialog enabled program (e.g. tzsetup) in a PuTTY window, you may see characters like lqqqqk instead of line draw characters. After fiddling with FreeBSD locale settings and PuTTY's translation settings, the easiest solution seems to be configuring PuTTY for a remote character set of ISO-8859-1:1998 (Latin-1, West Europe). This setting is found in a drop-down list under Window > Translation in the PuTTY configuration.
