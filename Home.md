@@ -26,5 +26,9 @@ FreeBSD on Raspberry Pi hardware makes a nice, unobtrusive home server. It can e
 * Use a static IP address. ```sysrc ifconfig_ue0="x.x.x.x netmask m.m.m.m"``` and ```sysrc defaultrouter="y.y.y.y"``` where x.x.x.x is the static IP you want to use, m.m.m.m is the network mask (usually 255.255.255.0) and y.y.y.y is the router IP.
 * Use tmux to keep sessions alive even if SSH connection is disconnected.
 
+### Monitoring your system with Monit
+
+There's a lot to cover on this topic, so it gets [its own page](Monit)
+
 ### Strange characters from dialog(1) programs
 When running a dialog enabled program (e.g. tzsetup) in a PuTTY window, you may see characters like lqqqqk instead of line draw characters. After fiddling with FreeBSD locale settings and PuTTY's translation settings, the easiest solution seems to be configuring PuTTY for a remote character set of ISO-8859-1:1998 (Latin-1, West Europe). This setting is found in a drop-down list under Window > Translation in the PuTTY configuration.
