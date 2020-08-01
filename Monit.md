@@ -90,9 +90,9 @@ monit -B status ntpd | awk -F'  ' 'BEGIN { printf "{" } { if ($2) { printf "%s  
 Here's the explanation:
 * First of all, monit is being run in batch mode, with the -B option. This gets rid of any line drawing characters and text colors to output straight ascii. 
 * Secondly, there are two spaces for the field separator (the blank space between the single quotes after the `awk -F`.) This might get compressed down to look like a single space in a web browser, so be careful about that. Two spaces are what you need. That's because the key part of the key/value pair is preceded by an indent of two spaces. It appears to awk as the second field, $2.
-* Next, `if ($2) ensures that only lines with a key get printed. Blank lines and lines that are not indented with two-spaces get skipped.
+* Next, `if ($2)` ensures that only lines with a key get printed. Blank lines and lines that are not indented with two-spaces get skipped.
 * Next, the `substr($0, 32)` captures the value part of the key/value pair. This command basically says, take the entire line ($0) but only from character 32 to the end.
-* The rest of the awk processing is used to give JSON formatted output. The `BEGIN` section prints the opening bracket, and `END` prints the closing bracket. In between, `printf` statement outputs three strings. The first is either an newline or a comma followed by a newline. The newline preceeds the line rather than trailing. (e.g. `printf "\nOutput"` rather than printf "Output\n"`. The `(++count==1)?"\n":",\n"` makes sure there is no comma preceeding the first line.
+* The rest of the awk processing is used to give JSON formatted output. The `BEGIN` section prints the opening bracket, and `END` prints the closing bracket. In between, `printf` statement outputs three strings. The first is either an newline or a comma followed by a newline. The newline preceeds the line rather than trailing. (e.g. `printf "\nOutput"` rather than `printf "Output\n"`. The `(++count==1)?"\n":",\n"` ternary operator makes sure there is no comma preceeding the first line.
 
 `monit status ntpd` piped through the awk program gives the following output (which actually looks much better with line-breaks intact):
 
