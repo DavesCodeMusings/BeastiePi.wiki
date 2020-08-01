@@ -182,5 +182,20 @@ Which gives the following summary:
 }
 ```
 
+To get information about monit itself (which was thrown away in the first line) we can just add a service definition in the /usr/local/etc/monit.d directory. Call it `monit.conf` and put one line in it: `check process monit with match monit`. That's it. Do a `service monit reload` and monit, along with its state will appear in the output. (Of course, if monit wasn't running, we wouldn't get any output at all.)
+
+```
+{
+  "beastie": "OK",
+  "weenas_api": "OK",
+  "sshd": "OK",
+  "smbd": "OK",
+  "ntpd": "OK",
+  "nmbd": "OK",
+  "monit": "OK",
+  "rootfs": "OK",
+  "homefs": "OK"
+}
+```
 
 There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable.
