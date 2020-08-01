@@ -4,7 +4,35 @@ Monit is a system monitoring tool. It's easily installed with pkg. The [Monit ho
 
 ## Installing and customizing for Rpi
 
-(Coming soon)
+Monit is extremely easy to get configured and running. The web page brags that it can be done in 15 minutes. They're not kidding.
+
+Here's how to do it:
+* `pkg install -y monit`
+* `cd /usr/local/etc`
+* `sed -e 's|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|' monitrc.sample >monitrc`
+* `sysrc monit_enable="YES"`
+
+You could start the service now and it would give information about the host its running on. Try it with `monit status <hostname>`. But, it's much better when there are some services to monitor as well. That was the whole point of the sed script `s|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|`
+
+Here's an explanation of the sed script:
+* First, monit needs a monitrc file for it's configuration. By using monitrc.sample as the input to sed and directing the output to monitrc (the `monitrc.sample >monitrc` part at the end) we are copying monitrc.sample to monitrc. But, there are some edits in the process.
+* Next, the sed substitution command (`s|^#  include /etc/monit.d/\*|include /usr/local/etc/monit.d/\*.conf|`) edits the line `# include /etc/monit.d/*` and turns it into `include /usr/local/etc/monit.d/*.conf`.
+
+What we get in the end is the sample config file with the include line (toward the end of the file) uncommented and pointing to `/usr/local/etc/monit.d/*.conf`. It works like any other *.d type file you've encountered in unix. Put a file with a .conf extension in the directory and it's read into the configuration as if it were part of monitrc.
+
+This lets us do things like this:
+
+`mkdir /usr/local/etc/monit.d`
+
+`cat << EOF >/usr/local/etc/monit.d/ntpd.conf`
+
+`check process ntpd with match ntpd`
+
+`start program "/usr/sbin/service ntpd start"`
+
+`stop program "/usr/sbin/service ntpd stop"`
+
+`EOF`
 
 ## Command-line operation
 
