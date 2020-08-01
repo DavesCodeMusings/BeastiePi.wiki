@@ -125,6 +125,8 @@ Replace ntpd with any service configured in Monit and the output is a nice, JSON
 
 With a little more work, the awk script can be modified to take the entire output of all monitored components (using the `monit status` command) and format it in JSON. The trick will be recognizing the headings like `Process 'ntpd'` and `Filesystem 'rootfs'` for example, and using that (or some component of it) as the name of the JSON object.
 
+(Coming soon-ish)
+
 ### JSON Summary
 
 It is far easier to get a JSON summary of all services on the host. Take the following output from `monit -B summary` as a starting point:
