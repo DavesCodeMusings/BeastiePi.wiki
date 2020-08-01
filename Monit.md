@@ -127,7 +127,7 @@ With a little more work, the awk script can be modified to take the entire outpu
 
 ### JSON Summary
 
-It is far easier to get a JSON summary of all services on the host. Take the following output from `monit -B summary` as an example:
+It is far easier to get a JSON summary of all services on the host. Take the following output from `monit -B summary` as a starting point:
 
 ```
 Monit 5.27.0 uptime: 7h 59m
