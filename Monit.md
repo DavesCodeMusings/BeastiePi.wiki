@@ -83,9 +83,7 @@ The problem is, the output of `monit status` is formatted for humans. The key pa
 
 Here's what I came up with:
 
-```
-monit -B status ntpd | awk -F'  ' 'BEGIN { printf "{" } { if ($2) { printf "%s  \"%s\": \"%s\"", (++count==1)?"\n":",\n", $2, substr($0, 32) } } END { print "\n}" }'
-```
+`monit -B status ntpd | awk -F'  ' 'BEGIN { printf "{" } { if ($2) { printf "%s  \"%s\": \"%s\"", (++count==1)?"\n":",\n", $2, substr($0, 32) } } END { print "\n}" }'`
 
 Here's the explanation:
 * First of all, monit is being run in batch mode, with the -B option. This gets rid of any line drawing characters and text colors to output straight ascii. 
@@ -213,9 +211,7 @@ Perhaps even better, we can make a minor change to the middle printf in the awk 
 
 This is the command that produced the output above:
 
-```
-monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { service=substr($0, 2, 32); gsub(/[ ]+$/, "", service); status=substr($0, 35, 28); gsub(/[ ]+$/, "", status); type=substr($0, 63, 18); gsub(/[ ]+$/, "", type); printf "%s  \"%s\": { \"status\": \"%s\",\"type\": \"%s\" }", (++count==1)?"\n":",\n", service, status, type } END { printf "\n}" }'
-```
+`monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { service=substr($0, 2, 32); gsub(/[ ]+$/, "", service); status=substr($0, 35, 28); gsub(/[ ]+$/, "", status); type=substr($0, 63, 18); gsub(/[ ]+$/, "", type); printf "%s  \"%s\": { \"status\": \"%s\",\"type\": \"%s\" }", (++count==1)?"\n":",\n", service, status, type } END { printf "\n}" }'`
 
 There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable. If you want to take it farther and set up email alerts, look into the manual page or the [Monit How-To Docs](https://mmonit.com/wiki/Monit/HowTo).
 
