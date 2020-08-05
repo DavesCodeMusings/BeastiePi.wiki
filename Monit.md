@@ -163,9 +163,9 @@ The NR (record number or row number) variable can help by only printing only row
 
 `monit -B summary | awk '(NR>2) { print $1, $2 }'`
 
-This works great for when everything is in an OK status. It breaks down when things are in a state like "Not monitored" or anything else with two or more words. For this, we need to fall back to cutting up the output with substr().
+Also notice that it really only works when everything is in an OK status. It breaks down when things are in a state like "Not monitored" or anything else with two or more words. That's because the indentation for the summary is only a single space. If it were two spaces like the output of `monit status`, we could simply use an awk delimiter of two spaces just like we did in the previous example. To get around this, we need to fall back to cutting up the output with substr() again.
 
-But, substr() gives the status and all the trailing spaces after it. Awk doesn't have a trim() function, but it does have gsub(), which is a global substitution using a regular expression for the search term. Let's say we put the status into a variable with `status=substr($0, 35, 28);` That's grabbing 28 characters starting at column 35, most of which are probably trailing spaces.
+But, this time, substr() gives the status and all the trailing spaces after it. Awk doesn't have a trim() function, but it does have gsub(), which is a global substitution using a regular expression for the search term. Let's say we put the status into a variable with `status=substr($0, 35, 28);` (That's grabbing 28 characters starting at column 35, most of which are probably trailing spaces.)
 
 The next step is to send the status variable to gsub() for trailing space removal, like this: `status=substr($0, 35, 28); gsub(/[ ]+$/, "", status);` Notice that gsub does not return the output, but rather acts directly on the status variable that is passed in the parameter list. This is different than most programming languages, except for maybe C. Do not try to condense it to one step with status=gsub(/[ ]+$/, "",substr($0, 35, 28)); It's not going to work.
 
@@ -173,7 +173,9 @@ Now that we have a solution for cutting trailing space, all that's left is to JS
 
 `monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { service=substr($0, 2, 32); gsub(/[ ]+$/, "", service); status=substr($0, 35, 28); gsub(/[ ]+$/, "", status); type=substr($0, 63, 18); gsub(/[ ]+$/, "", type); printf "%s  \"service\": \"%s\", \"status\": \"%s\",\"type\": \"%s\"", (++count==1)?"\n":",\n", service, status, type } END { printf "\n}" }'`
 
-Which gives the following summary:
+It looks like a big ugly beast, but it's not so bad when you consider it's doing the same exact operation on three different variables (`substr();` then `gsub()`.) The `[ ]+$` regex bit in gsub() simply means grab up as many spaces as you can before the end of the line and replace them with nothing. It the `$` end of line anchor that keeps it from removing spaces in between words, too. The rest is just printing the result and getting the commas in the right place.
+
+Running it gives the following summary:
 
 ```
 {
@@ -212,4 +214,3 @@ There we have it -- a summary of services in JSON format, ready to be displayed 
 ## Additional Reference
 
 For a web-scraping method using PHP, see the following page: https://petermolnar.net/article/monit-web-status-to-json-with-php/
-
