@@ -18,6 +18,8 @@ sysctl -x hw.board.revision
 
 Once you have the code, visit https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ to find the model of Pi.
 
+You can also examine the code programmatically using JavaScript as shown [on this page](Revision-Code-JavaScript).
+
 ### Headless Operation
 FreeBSD on Raspberry Pi hardware makes a nice, unobtrusive home server. It can even be run headless (no monitor or keyboard) and stashed away out of sight. Here are a few things that make running headless easier:
 
