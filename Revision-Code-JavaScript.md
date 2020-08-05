@@ -50,7 +50,7 @@ The script above makes an AJAX-style call to an API that returns the revision co
 It can be simplified greatly by leaving out the API call parts and concentrating only on the identification pieces.
 
 ```
-    function getRpiInfo(callback) {
+    function getRpiInfo() {
       let board = {};
       board.revisionCode = 10620993;  // This is the code taken from one of my Raspberry Pis. Replace it with your own revision code.
 
