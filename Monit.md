@@ -163,38 +163,47 @@ The NR (record number or row number) variable can help by only printing only row
 
 `monit -B summary | awk '(NR>2) { print $1, $2 }'`
 
-Now all that's left is to JSONify it.
+This works great for when everything is in an OK status. It breaks down when things are in a state like "Not monitored" or anything else with two or more words. For this, we need to fall back to cutting up the output with substr().
 
-`monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { printf "%s  \"%s\": \"%s\"", (++count==1)?"\n":",\n", $1, $2 } END { printf "\n}" }'`
+But, substr() gives the status and all the trailing spaces after it. Awk doesn't have a trim() function, but it does have gsub(), which is a global substitution using a regular expression for the search term. Let's say we put the status into a variable with `status=substr($0, 35, 28);` That's grabbing 28 characters starting at column 35, most of which are probably trailing spaces.
+
+The next step is to send the status variable to gsub() for trailing space removal, like this: `status=substr($0, 35, 28); gsub(/[ ]+$/, "", status);` Notice that gsub does not return the output, but rather acts directly on the status variable that is passed in the parameter list. This is different than most programming languages, except for maybe C. Do not try to condense it to one step with status=gsub(/[ ]+$/, "",substr($0, 35, 28)); It's not going to work.
+
+Now that we have a solution for cutting trailing space, all that's left is to JSONify it.
+
+`monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { service=substr($0, 2, 32); gsub(/[ ]+$/, "", service); status=substr($0, 35, 28); gsub(/[ ]+$/, "", status); type=substr($0, 63, 18); gsub(/[ ]+$/, "", type); printf "%s  \"service\": \"%s\", \"status\": \"%s\",\"type\": \"%s\"", (++count==1)?"\n":",\n", service, status, type } END { printf "\n}" }'`
 
 Which gives the following summary:
 
 ```
 {
-  "beastie": "OK",
-  "weenas_api": "OK",
-  "sshd": "OK",
-  "smbd": "OK",
-  "ntpd": "OK",
-  "nmbd": "OK",
-  "rootfs": "OK",
-  "homefs": "OK"
+  "service": "beastie", "status": "OK","type": "System",
+  "service": "weenas_api", "status": "Not monitored","type": "Process",
+  "service": "sshd", "status": "OK","type": "Process",
+  "service": "smbd", "status": "OK","type": "Process",
+  "service": "nmbd", "status": "OK","type": "Process",
+  "service": "ntpd", "status": "OK","type": "Process",
+  "service": "rootfs", "status": "OK","type": "Filesystem",
+  "service": "homefs", "status": "OK","type": "Filesystem",
+  "service": "fusefs", "status": "OK","type": "Program"
 }
 ```
+Notice how even the "Not monitored" status is complete with space between the words, but no spaces trailing. 
 
 To get information about monit itself (which was thrown away in the first line) we can just add a service definition in the /usr/local/etc/monit.d directory. Call it `monit.conf` and put one line in it: `check process monit with match monit`. That's it. Do a `service monit reload` and monit, along with its state will appear in the output. (Of course, if monit wasn't running, we wouldn't get any output at all.)
 
 ```
 {
-  "beastie": "OK",
-  "weenas_api": "OK",
-  "sshd": "OK",
-  "smbd": "OK",
-  "ntpd": "OK",
-  "nmbd": "OK",
-  "monit": "OK",
-  "rootfs": "OK",
-  "homefs": "OK"
+  "service": "beastie", "status": "OK","type": "System",
+  "service": "weenas_api", "status": "Not monitored","type": "Process",
+  "service": "sshd", "status": "OK","type": "Process",
+  "service": "smbd", "status": "OK","type": "Process",
+  "service": "nmbd", "status": "OK","type": "Process",
+  "service": "ntpd", "status": "OK","type": "Process",
+  "service": "monit", "status": "OK","type": "Process",
+  "service": "rootfs", "status": "OK","type": "Filesystem",
+  "service": "homefs", "status": "OK","type": "Filesystem",
+  "service": "fusefs", "status": "OK","type": "Program"
 }
 ```
 
