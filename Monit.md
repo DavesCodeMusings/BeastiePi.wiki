@@ -194,19 +194,27 @@ Notice how even the "Not monitored" status is complete with space between the wo
 
 To get information about monit itself (which was thrown away in the first line) we can just add a service definition in the /usr/local/etc/monit.d directory. Call it `monit.conf` and put one line in it: `check process monit with match monit`. That's it. Do a `service monit reload` and monit, along with its state will appear in the output. (Of course, if monit wasn't running, we wouldn't get any output at all.)
 
+Perhaps even better, we can make a minor change to the middle printf in the awk program to make the service name a key in a key value pair, where the value is an object containing the status and the type. It's easier to see with an example.
+
 ```
 {
-  "service": "beastie", "status": "OK","type": "System",
-  "service": "weenas_api", "status": "Not monitored","type": "Process",
-  "service": "sshd", "status": "OK","type": "Process",
-  "service": "smbd", "status": "OK","type": "Process",
-  "service": "nmbd", "status": "OK","type": "Process",
-  "service": "ntpd", "status": "OK","type": "Process",
-  "service": "monit", "status": "OK","type": "Process",
-  "service": "rootfs", "status": "OK","type": "Filesystem",
-  "service": "homefs", "status": "OK","type": "Filesystem",
-  "service": "fusefs", "status": "OK","type": "Program"
+  "beastie": { "status": "OK","type": "System" },
+  "weenas_api": { "status": "Not monitored","type": "Process" },
+  "sshd": { "status": "OK","type": "Process" },
+  "smbd": { "status": "OK","type": "Process" },
+  "nmbd": { "status": "OK","type": "Process" },
+  "ntpd": { "status": "OK","type": "Process" },
+  "monit": { "status": "OK","type": "Process" },
+  "rootfs": { "status": "OK","type": "Filesystem" },
+  "homefs": { "status": "OK","type": "Filesystem" },
+  "fusefs": { "status": "OK","type": "Program" }
 }
+```
+
+This is the command that produced the output above:
+
+```
+monit -B summary | awk 'BEGIN { printf "{" } (NR>2) { service=substr($0, 2, 32); gsub(/[ ]+$/, "", service); status=substr($0, 35, 28); gsub(/[ ]+$/, "", status); type=substr($0, 63, 18); gsub(/[ ]+$/, "", type); printf "%s  \"%s\": { \"status\": \"%s\",\"type\": \"%s\" }", (++count==1)?"\n":",\n", service, status, type } END { printf "\n}" }'
 ```
 
 There we have it -- a summary of services in JSON format, ready to be displayed in any manner imaginable. If you want to take it farther and set up email alerts, look into the manual page or the [Monit How-To Docs](https://mmonit.com/wiki/Monit/HowTo).
