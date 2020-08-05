@@ -123,19 +123,19 @@ Here's the explanation:
 
 Replace ntpd with any service configured in Monit and the output is a nice, JSONified version of its status. Awk is an amazing tool.
 
-With a little more work, the awk script can be modified to take the entire output of all monitored components (using the `monit status` command) and format it in JSON. The trick will be recognizing the headings like `Process 'ntpd'` and `Filesystem 'rootfs'` for example, and using that (or some component of it) as the name of the JSON object.
+The script could be modified to take the entire output of all monitored components (using the `monit status` command) and format it in JSON. The trick will be recognizing the headings like `Process 'ntpd'` and `Filesystem 'rootfs'` for example, and using that (or some component of it) as the name of the JSON object.
 
-(Coming soon-ish)
+But, it's perhaps easier to consider using the summary (`monit -B summary`) for a high-level look at all monitored services and then using the status (`monit -B status <service_name>`) to look at the details of a particular monitored service.
 
 ### JSON Summary
 
-It is far easier to get a JSON summary of all services on the host. Take the following output from `monit -B summary` as a starting point:
+Let's see what it takes to get a JSON summary of all services on the host. Take the following output from `monit -B summary` as a starting point:
 
 ```
 Monit 5.27.0 uptime: 7h 59m
  Service Name                     Status                      Type
  beastie                          OK                          System
- weenas_api                       OK                          Process
+ weenas_api                       Not Monitored               Process
  sshd                             OK                          Process
  smbd                             OK                          Process
  ntpd                             OK                          Process
@@ -150,7 +150,7 @@ A Simple `monit -B summary | awk '{ print $1, $2 }'` actually does a pretty dece
 Monit 5.27.0
 Service Name
 beastie OK
-weenas_api OK
+weenas_api Not
 sshd OK
 smbd OK
 ntpd OK
