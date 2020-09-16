@@ -76,3 +76,12 @@ It's also worth noting the powerd(8) man pages discussion of -m (minimum) and -M
 
 Since I ran powerd directly from the command-line, none of my changes will survive a reboot. To make things permanent, I need to set some variables in /etc/rc.conf. Interestingly, these variables were not covered in the manual page, but rather the [FreeBSD forums](https://forums.freebsd.org/threads/howto-freebsd-cpu-scaling-and-power-saving.172/) I found in my internet research.
 
+The variables are `powerd_enable` and `powerd_flags`. The `powerd_enable` variable should be familiar to anyone who has ever configured something in rc.conf. Just set  `powerd_enable="YES"` and powerd will start at boot. The `powerd_flags` simply sets the command-line parameters used with the powerd command.
+
+Here's an example of configuring powerd to use the -a adaptive -b minimum setup we used before along with the CPU minimum and maximum values suitable for the RPi2.
+```
+sysrc powerd_enable="YES"
+sysrc powerd_flags="-a adaptive -b minimum -m 600 -M 900"
+```
+
+Now, when I reboot, powerd will be automatically started using an adaptive power mode to increase CPU speed when system load increases.
