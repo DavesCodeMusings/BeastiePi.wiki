@@ -74,5 +74,5 @@ It's also worth noting the powerd(8) man pages discussion of -m (minimum) and -M
 
 ## Making changes permanent
 
-Since I ran powerd directly from the command-line, none of my changes will survive a reboot. To make things permanent, I need to set some variables in /etc/rc.conf.
+Since I ran powerd directly from the command-line, none of my changes will survive a reboot. To make things permanent, I need to set some variables in /etc/rc.conf. Interestingly, these variables were not covered in the manual page, but rather the [FreeBSD forums](https://forums.freebsd.org/threads/howto-freebsd-cpu-scaling-and-power-saving.172/) I found in my internet research.
 
