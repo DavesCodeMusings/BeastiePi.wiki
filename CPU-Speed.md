@@ -90,3 +90,14 @@ sysrc powerd_flags="-a adaptive -b minimum"
 ```
 
 Now, when I reboot, powerd will be automatically started using an adaptive power mode to increase CPU speed when system load increases. And, I can control powerd using `service powerd start|stop|status` which is more consistent.
+
+## Monitoring powerd
+
+As with any service running on my system, I like to keep track of its status. I use Monit for that and I have an another page dedicated to the set up. Here's three little lines that I put inside /usr/local/etc/monit.d/powerd.conf
+```
+check process powerd with match powerd
+  start program "/usr/sbin/service powerd start"
+  stop program "/usr/sbin/service powerd stop"
+  if 2 restarts within 3 cycles then timeout
+```
+Once Monit is reloaded with `service monit reload`, I'm able to keep an eye on powerd.
