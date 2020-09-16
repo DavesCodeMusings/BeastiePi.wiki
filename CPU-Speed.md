@@ -70,7 +70,12 @@ dev.cpu.0.%desc: Open Firmware CPU
 
 Notice how the cpu frequency is reported at 900MHz now. Another interesting thing to note is the cpu temperature. While running at 600MHz the reported temperature was 37.2 degrees. The jump to 900MHz put the temperature up to 37.9. It's not a huge increase, but it is worth noting the correlation, just in case you are tempted to use powerd with a maximum performance profile.
 
-It's also worth noting the powerd(8) man pages discussion of -m (minimum) and -M (maximum) CPU frequency limits that can be set. Using these options should prevent powerd asking for frequencies the CPU can't handle.
+It's also worth noting the powerd(8) man pages discussion of -m (minimum) and -M (maximum) CPU frequency limits that can be set. One would think these options should prevent powerd asking for frequencies the CPU can't handle. But, in my experience, it was not the case. See below.
+
+Sample line from `powerd -v` with -m 600 and -M 900 options used. Notice how it still asks for 1800MHz even with a max 900MHz specified by -M 900.
+```
+load 107%, current freq  900 MHz ( 0), wanted freq 1800 MHz
+```
 
 ## Making changes permanent
 
@@ -78,10 +83,10 @@ Since I ran powerd directly from the command-line, none of my changes will survi
 
 The variables are `powerd_enable` and `powerd_flags`. The `powerd_enable` variable should be familiar to anyone who has ever configured something in rc.conf. Just set  `powerd_enable="YES"` and powerd will start at boot. The `powerd_flags` simply sets the command-line parameters used with the powerd command.
 
-Here's an example of configuring powerd to use the -a adaptive -b minimum setup we used before along with the CPU minimum and maximum values suitable for the RPi2.
+Here's an example of configuring powerd to use the -a adaptive -b minimum setup we used before.
 ```
 sysrc powerd_enable="YES"
-sysrc powerd_flags="-a adaptive -b minimum -m 600 -M 900"
+sysrc powerd_flags="-a adaptive -b minimum"
 ```
 
 Now, when I reboot, powerd will be automatically started using an adaptive power mode to increase CPU speed when system load increases.
