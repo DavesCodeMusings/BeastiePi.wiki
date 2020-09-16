@@ -9,7 +9,7 @@ Tips and tricks learned from running FreeBSD on Raspberry Pi Hardware.
 
 ### Controlling CPU Speed Based on System Load
 
-FreeBSD comes with a daemon called powerd that enables management of CPU frequency on the Raspberry Pi. It has an adaptive mode to let you get extra CPU speed when needed. It can also be configured to limit CPU speed when the system is on battery to lengthen run time. This topic is discussed on [its own page](CPU-Speed).
+FreeBSD comes with a daemon called powerd that enables management of CPU frequency on the Raspberry Pi. It has an adaptive mode to let you get extra CPU speed when needed. It can also be configured to limit CPU speed when the system is on battery to lengthen run time. This topic is discussed on [the CPU Speed page](CPU-Speed).
 
 ### Hardware Identification
 The Raspberry Pi website maintains a [list of hardware revision codes](https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/ ) making it possible to identify the model of Pi from within the operating system. This is exposed through /proc/cpuinfo on the official Raspberry Pi OS.
