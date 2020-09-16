@@ -93,7 +93,7 @@ Now, when I reboot, powerd will be automatically started using an adaptive power
 
 ## Monitoring powerd
 
-As with any service running on my system, I like to keep track of its status. I use Monit for that and I have an [another page](../Monit) dedicated to the set up. Here's three little lines that I put inside /usr/local/etc/monit.d/powerd.conf
+As with any service running on my system, I like to keep track of its status. I use Monit for that and I have an [another page](Monit) dedicated to the set up. Here's three little lines that I put inside /usr/local/etc/monit.d/powerd.conf
 ```
 check process powerd with match powerd
   start program "/usr/sbin/service powerd start"
