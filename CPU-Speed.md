@@ -89,4 +89,4 @@ sysrc powerd_enable="YES"
 sysrc powerd_flags="-a adaptive -b minimum"
 ```
 
-Now, when I reboot, powerd will be automatically started using an adaptive power mode to increase CPU speed when system load increases.
+Now, when I reboot, powerd will be automatically started using an adaptive power mode to increase CPU speed when system load increases. And, I can control powerd using `service powerd start|stop|status` which is more consistent.
