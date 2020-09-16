@@ -1,4 +1,4 @@
-# Adaptive CPU Speed
+# Changing CPU Speed Based on System Load
 
 The command `sysctl dev.cpu` gives all the statistics about your CPU that you could ever care to know.
 
