@@ -52,8 +52,10 @@ else {
   if (v_in ~= /NG/) {
     print "AC power lost."
     [ label, percent ] = split batcap on ' '
-    if (percent < 50) print "Battery low!"
-    if (percent < 35) print "Shutting down."
+    if (percent < 85) print "Battery low!"
+    if (percent < 75) print "Shutting down."
   }
 }
 ```
+
+I am assuming that the BATCAP output is calculated by taking the battery voltage and dividing by a fully charged voltage of 4.2V. The documentation says there is a low battery cutoff at 2.8V to avoid over discharging and damaging the battery. 2.8V / 4.2V is 70%, and that's why the shutdown is set for anything less than 75. I do not know for sure if this is the way battery capacity is calculated. But, I'd rather have a graceful shutdown a little early than a power cutoff.
