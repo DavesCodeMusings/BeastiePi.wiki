@@ -1,0 +1,59 @@
+# Riding the Storm Out
+
+I recently plugged my Raspberry Pi into an old standby UPS. It was vintage 1990s gear, but had a recently replaced battery and worked just fine. With a 400VA rating, I figured it could power the Pi for days.
+
+One night I heard a thunderclap and heard a chirp from the UPS. The power had cut out briefly in a storm and the UPS had kicked in. I smiled and went back to sleep. The next morning when I checked the uptime on the Pi, I was surprised to see it was only five hours. The Pi had rebooted, even while being attached to the UPS.
+
+I did a few tests and decided the time it takes to switch from AC to battery might be fine for the old PCs and their big beefy power supplies, but it's not fast enough for the Raspberry Pi. Just a split second and it's going down.
+
+# MakerFocus RPi UPSPack Standard V2
+
+After mulling over ideas ranging from super capacitors to using an old ATX power supply to source the Pi, I decided to take a chance on the MakerFocus RPi UPSPack. From the ratings, it looked like version 1 (the blue board) had problems, but version 2 (the red board) was okay.
+
+I'm happy to report that things are working out well.
+
+## Serial Status
+
+One interesting feature of the board is the TTL-level serial connection. This is designed to communicate UPS status from the UPSPack to the Raspberry Pi via a TX/RX pair (plus ground.) The only downside is you have to solder the headers on yourself. The headers are included in the package, just not soldered on.
+
+I decided to try it out, but seeing that a large portion of the documentation for the serial functions was still in the native Chinese, I started by attaching a USB to TTL Serial cable to the headers first. (It's one of those bluish/violet Adafruit cables.)
+
+Here's what I discovered.
+
+The serial connection is constantly outputting status messages, about once a second, as long as there is AC (USB adapter) or battery power. The format looks like this:
+
+`$ SmartUPS V1.00,Vin GOOD,BATCAP 100,Vout 1 $`
+
+The above is with the AC adapter plugged in and the UPS board's power switch off. When I turned the switch on, I got this:
+
+`$ SmartUPS V1.00,Vin GOOD,BATCAP 100,Vout 5204 $`
+
+Notice how Vout went from 1 to 5204. It appears that there's an implied three decimal places here, with leading zeros blanked. So, 1 is actually 0.001V (essentially 0) and 5204 is actually 5.204V.
+
+Working backwards on the output string is BATCAP, which I believe is a percentage of battery capacity remaining. I didn't actually leave AC power unplugged long enough to see it drop.
+
+Vin GOOD is what shows up when the micro USB AC adapter is plugged in and supplying power. Otherwise, it's shown as NG (Not Good?) like this:
+
+`$ SmartUPS V1.00,Vin NG,BATCAP 100,Vout 5204 $`
+
+## Monitoring Programmatically
+
+It should be relatively simple to to write a program in almost any language that would read from the serial port, parse the string, and take various actions depending on the data received. Since the UPS board is outputting about once a second, there's plenty of time to shut the system down gracefully if the need arises.
+
+Here's some pseudo code:
+
+```
+read input from serial
+if (!input) print "UPS not present."
+else {
+  trim leading and trailing $
+  trim leading and trailing whitespace
+  [ version, v_in, batcap, v_out ] = split input on ','
+  if (v_in ~= /NG/) {
+    print "AC power lost."
+    [ label, percent ] = split batcap on ' '
+    if (percent < 50) print "Battery low!"
+    if (percent < 35) print "Shutting down."
+  }
+}
+```
