@@ -65,3 +65,26 @@ I am assuming that the BATCAP output is calculated by taking the battery voltage
 There is also a single pin labeled STA (I assume for status, though for discharge status rather than charge status.) This pin is [documented](https://github.com/rcdrones/UPSPACK_V2/blob/master/README_en.md) as changing to a low state just before the battery is nearly exhausted, giving time for a graceful shutdown. With this single-pin status indicator, impending power-off can be communicated via one GPIO input.
 
 Since RPi runtime on battery is [measured in hours](https://github.com/rcdrones/UPSPACK_V2/blob/master/README_en.md), monitoring the single GPIO pin is looking like the best way to trigger a shutdown in the event of an extended power outage.
+
+GPIO status can be read using the command gpioctl. The only drawback is the fact that only root has access to the GPIO device, /dev/gpioc0.
+```
+$ gpioctl 23
+gpio_open: Permission denied
+$ ls -l /dev/gpioc0
+crw-------  1 root  wheel  0x2b Sep 13 19:36 /dev/gpioc0
+```
+
+Do it as root and it works just fine.
+```
+v$ su -
+Password:
+root@beastie:~ # gpioctl 23
+0
+```
+
+The command above shows the state of GPIO pin 23 is logic level zero. I don't have anything connected to pin 23, nor have I configured it as input, it's just an example. The gpioctl(8) manual page shows how to do that. `gpioctl -c 23 IN` will set pin 23 as an input.
+
+It's also possible to list all pins and their assignments and just pick on that is already set as an input. `gpioctl -l` provides that list. Interestingly, gpioctl lists 54 possible pins and the RPi only has a 40-pin header.
+
+This made me wonder if gpioctl numbers refer to the number of the header pin or the number of the chip pin. [These are not the same.](https://pinout.xyz/pinout/pin16_gpio23) Fortunately, someone on the internet had already provided some insight. Vadim Zaigrin was good enough to publish [a blog entry with schematics and code](https://vzaigrin.wordpress.com/2014/04/18/working-with-gpio-on-raspberry-pi-with-freebsd/). Pin 23 in the example clearly shows pin 23 on the GPIO header.
+ 
