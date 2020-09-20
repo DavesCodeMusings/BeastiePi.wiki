@@ -49,3 +49,7 @@ Run it, and you will get the portion of the IP address that represents the netwo
 
 ### Strange characters from dialog(1) programs
 When running a dialog enabled program (e.g. tzsetup) in a PuTTY window, you may see characters like lqqqqk instead of line draw characters. After fiddling with FreeBSD locale settings and PuTTY's translation settings, the easiest solution seems to be configuring PuTTY for a remote character set of ISO-8859-1:1998 (Latin-1, West Europe). This setting is found in a drop-down list under Window > Translation in the PuTTY configuration.
+
+## UPS Pi Hat
+
+I recently invested in a little $25 Lithium Ion battery board to keep the RPi running through the occasional power outage. I've had good experience with it so far and I've [written my experiences here](RPi-UPS).
