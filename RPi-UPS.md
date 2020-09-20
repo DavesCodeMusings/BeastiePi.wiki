@@ -2,7 +2,7 @@
 
 I recently plugged my Raspberry Pi into an old standby UPS. It was vintage 1990s gear, but had a recently replaced battery and worked just fine. With a 400VA rating, I figured it could power the Pi for days.
 
-One night I heard a thunderclap and heard a chirp from the UPS. The power had cut out briefly in a storm and the UPS had kicked in. I smiled and went back to sleep. The next morning when I checked the uptime on the Pi, I was surprised to see it was only five hours. The Pi had rebooted, even while being attached to the UPS.
+One night I heard a thunderclap and then a chirp from the UPS. The power had cut out briefly in a storm and the UPS had kicked in. I smiled and went back to sleep. The next morning when I checked the uptime on the Pi, I was surprised to see it was only five hours. The Pi had rebooted, even while being attached to the UPS.
 
 I did a few tests and decided the time it takes to switch from AC to battery might be fine for the old PCs and their big beefy power supplies, but it's not fast enough for the Raspberry Pi. Just a split second and it's going down.
 
@@ -16,7 +16,7 @@ I'm happy to report that things are working out well.
 
 One interesting feature of the board is the TTL-level serial connection. This is designed to communicate UPS status from the UPSPack to the Raspberry Pi via a TX/RX pair (plus ground.) The only downside is you have to solder the headers on yourself. The headers are included in the package, just not soldered on.
 
-I decided to try it out, but seeing that a large portion of the documentation for the serial functions was still in the native Chinese, I started by attaching a USB to TTL Serial cable to the headers first. (It's one of those bluish/violet Adafruit cables.)
+I decided to try it out, but seeing that a large portion of the [documentation for the serial functions](https://github.com/rcdrones/upspack_v2/wiki) was still in the native Chinese, I started by attaching a USB to TTL Serial cable to the headers first. (It's one of those bluish/violet Adafruit cables.)
 
 Here's what I discovered.
 
@@ -58,4 +58,6 @@ else {
 }
 ```
 
-I am assuming that the BATCAP output is calculated by taking the battery voltage and dividing by a fully charged voltage of 4.2V. The documentation says there is a low battery cutoff at 2.8V to avoid over discharging and damaging the battery. 2.8V / 4.2V is 70%, and that's why the shutdown is set for anything less than 75. I do not know for sure if this is the way battery capacity is calculated, but I'd rather have a graceful shutdown a little early than a surprise power cutoff.
+I am assuming that the BATCAP output is calculated by taking the battery voltage and dividing by a [fully charged voltage of 4.2V](https://batteryuniversity.com/index.php/learn/article/charging_lithium_ion_batteries). The documentation says there is a low battery cutoff at 2.8V to avoid over discharging and damaging the battery. 2.8V / 4.2V is 70%, and that's why I've set the shutdown for anything less than 75. I do not know for sure if this is the way battery capacity is calculated, but I'd rather have a graceful shutdown a little early than a surprise power cutoff.
+
+There is also a single pin labeled STA (I assume for status, though for discharge status rather than charge status.) This pin is [documented](https://github.com/rcdrones/UPSPACK_V2/blob/master/README_en.md) as changing to a low state just before the battery is nearly exhausted, giving time for a graceful shutdown. With this single-pin status indicator, impending power-off can be communicated via one GPIO input. Since the runtime
