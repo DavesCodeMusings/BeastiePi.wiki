@@ -36,7 +36,7 @@ Vin GOOD is what shows up when the micro USB AC adapter is plugged in and supply
 
 `$ SmartUPS V1.00,Vin NG,BATCAP 100,Vout 5204 $`
 
-## Monitoring Programmatically
+## Monitoring Serial Input Programmatically
 
 It should be relatively simple to to write a program in almost any language that would read from the serial port, parse the string, and take various actions depending on the data received. Since the UPS board is outputting about once a second, there's plenty of time to shut the system down gracefully if the need arises.
 
@@ -87,6 +87,8 @@ The command above shows the state of GPIO pin 23 is logic level zero. I don't ha
 It's also possible to list all pins and their assignments and just pick on that is already set as an input. `gpioctl -l` provides that list. Interestingly, gpioctl lists 54 possible pins and the RPi only has a 40-pin header.
 
 This made me wonder if gpioctl numbers refer to the number of the header pin or the number of the chip pin. [These are not the same.](https://pinout.xyz/pinout/pin16_gpio23) Fortunately, someone on the internet had already provided some insight. Vadim Zaigrin was good enough to publish [a blog entry with schematics and code](https://vzaigrin.wordpress.com/2014/04/18/working-with-gpio-on-raspberry-pi-with-freebsd/). GPIO_23 in the example clearly shows physical pin 16 on the GPIO header. gpioctl is listing the GPIO name, not the header number.
+
+## Monitoring GPIO Programmatically
 
 With all of this information, it should be relatively easy to create a cron job that checks the state of GPIO_23 and initiates shutdown if it falls to logic level zero.
 ```
