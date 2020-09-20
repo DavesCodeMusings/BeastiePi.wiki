@@ -28,9 +28,9 @@ The above is with the AC adapter plugged in and the UPS board's power switch off
 
 `$ SmartUPS V1.00,Vin GOOD,BATCAP 100,Vout 5204 $`
 
-Notice how Vout went from 1 to 5204. It appears that there's an implied three decimal places here, with leading zeros blanked. So, 1 is actually 0.001V (essentially 0) and 5204 is actually 5.204V.
+Notice how Vout went from 1 to 5204. It appears the output is in millivolts. So, 1 is 0.001V (essentially 0) and 5204 is 5.204V.
 
-Working backwards on the output string is BATCAP, which I believe is a percentage of battery capacity remaining. I didn't actually leave AC power unplugged long enough to see it drop.
+Working backwards on the output string is BATCAP, or percentage of remaining battery capacity. I didn't actually leave AC power unplugged long enough to see it drop.
 
 Vin GOOD is what shows up when the micro USB AC adapter is plugged in and supplying power. Otherwise, it's shown as NG (Not Good?) like this:
 
