@@ -86,5 +86,22 @@ The command above shows the state of GPIO pin 23 is logic level zero. I don't ha
 
 It's also possible to list all pins and their assignments and just pick on that is already set as an input. `gpioctl -l` provides that list. Interestingly, gpioctl lists 54 possible pins and the RPi only has a 40-pin header.
 
-This made me wonder if gpioctl numbers refer to the number of the header pin or the number of the chip pin. [These are not the same.](https://pinout.xyz/pinout/pin16_gpio23) Fortunately, someone on the internet had already provided some insight. Vadim Zaigrin was good enough to publish [a blog entry with schematics and code](https://vzaigrin.wordpress.com/2014/04/18/working-with-gpio-on-raspberry-pi-with-freebsd/). Pin 23 in the example clearly shows pin 23 on the GPIO header.
- 
+This made me wonder if gpioctl numbers refer to the number of the header pin or the number of the chip pin. [These are not the same.](https://pinout.xyz/pinout/pin16_gpio23) Fortunately, someone on the internet had already provided some insight. Vadim Zaigrin was good enough to publish [a blog entry with schematics and code](https://vzaigrin.wordpress.com/2014/04/18/working-with-gpio-on-raspberry-pi-with-freebsd/). GPIO_23 in the example clearly shows physical pin 16 on the GPIO header. gpioctl is listing the GPIO name, not the header number.
+
+With all of this information, it should be relatively easy to create a cron job that checks the state of GPIO_23 and initiates shutdown if it falls to logic level zero.
+```
+gpioctl 23 && echo "UPS battery exhausted. System is shutting down."
+```
+
+Of course, with the default state of GPIO_23 being zero, there's going to be a big problem with false triggering when the UPS status line is not attached. The internal pull-up resistor fixes this. Configure the pin with `gpioctl -c 23 IN PU` and check it with ` gpioctl 23`. It will be at logic level one with the UPS status line detached. It will only go to logic zero when the GPIO pin is forced low by the UPS battery status.
+
+The cron job can be modified to first check if GPIO_23 is configured as a pull-up input. If it's not, it can be assumed that no one has bothered to attach the UPS status line and any input can't be trusted. `gpioctl -l | grep '^pin 23' | grep PU` will provide that information.
+
+A smarter script that checks for pull-up configuration is:
+```
+if gpioctl -l | grep '^pin 23' | grep PU; then
+  gpioctl 23 && { echo "UPS battery exhausted. System is shutting down."; shutdown -h now" }
+fi
+```
+
+You could improve things further by adding a warning LED to another GPIO pin that could be lit to warn of impending shutdown. Then adjust the shutdown command to something like `shutdown -h +1m` to give a one minute delay. This could be risky though, since the time between the UPS signal and the UPS power down is not known. Sometimes simple is best.
