@@ -107,3 +107,7 @@ fi
 ```
 
 You could improve things further by adding a warning LED to another GPIO pin that could be lit to warn of impending shutdown. Then adjust the shutdown command to something like `shutdown -h +1m` to give a one minute delay. This could be risky though, since the time between the UPS signal and the UPS power down is not known. Sometimes simple is best.
+
+# Combining Monitoring Methods
+
+Ideally, all lines from the UPS board would be attached to the RPi and a program written that would monitor both the serial output and the status of the GPIO pin. This would give the maximum warning time when power is lost and also answer the question of what is the BATCAP percentage when the UPS's STA (battery exhausted) pin transitions to a logic zero.
